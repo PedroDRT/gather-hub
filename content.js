@@ -1,8 +1,19 @@
 (function () {
-  const { NOTIFICATION_PATTERNS, DEDUP_TTL_MS, CALENDAR_DEDUP_TTL_MS, DEDUP_MAX_SIZE } =
-    globalThis.GH;
-  const { logger, debounce, createDedupSet, extractMatch, cleanUserName } =
-    globalThis.GH_UTILS;
+  const {
+    NOTIFICATION_PATTERNS,
+    DEDUP_TTL_MS,
+    CHAT_DEDUP_WINDOW_MS,
+    CALENDAR_DEDUP_TTL_MS,
+    DEDUP_MAX_SIZE,
+  } = globalThis.GH;
+  const {
+    logger,
+    debounce,
+    createDedupSet,
+    createToastDedup,
+    extractMatch,
+    cleanUserName,
+  } = globalThis.GH_UTILS;
 
   const TOOLBAR_SELECTORS = ['#av-toolbar-pip-container', '._2owp20p._2owp20r'];
   const USER_INFO_REFRESH_LIMIT = 6; // ~30s of polling at 5s intervals
@@ -11,7 +22,7 @@
 
   const dedup = {
     wave: createDedupSet({ ttl: DEDUP_TTL_MS, max: DEDUP_MAX_SIZE }),
-    chat: createDedupSet({ ttl: DEDUP_TTL_MS, max: DEDUP_MAX_SIZE }),
+    chat: createToastDedup({ windowMs: CHAT_DEDUP_WINDOW_MS, max: DEDUP_MAX_SIZE }),
     call: createDedupSet({ ttl: DEDUP_TTL_MS, max: DEDUP_MAX_SIZE }),
     calendar: createDedupSet({ ttl: CALENDAR_DEDUP_TTL_MS, max: DEDUP_MAX_SIZE }),
   };
@@ -154,19 +165,11 @@
     'envió un mensaje',
   ];
 
-  // Common toast action buttons that bleed into textContent when DOM siblings
-  // are concatenated (e.g. "View", "Dismiss", "Visualizar", "Ignorar").
-  // No word boundaries on PT/ES terms because Gather glues them together
-  // ("VisualizarIgnorar") and \b would fail at the camelCase seam.
-  const TOAST_BUTTON_PATTERNS = [
-    /visualizar/gi,
-    /ignorar/gi,
-    /responder/gi,
-    /descartar/gi,
-    /\bview\b/gi,
-    /\bdismiss\b/gi,
-    /\breply\b/gi,
-  ];
+  // Toast action buttons are glued to the end of textContent, for example
+  // "Oi, tudo bem?VisualizarIgnorar". Only strip them from the end, and only
+  // capitalized, so the same words inside the message are kept.
+  const TRAILING_TOAST_BUTTONS =
+    /(?:\s*(?:Visualizar|Ignorar|Responder|Descartar|View|Dismiss|Reply))+\s*$/;
 
   // Extract the original chat message body. The raw text usually looks like
   //   "Pedro enviou uma mensagemOi, tudo bem?VisualizarIgnorar"
@@ -185,9 +188,7 @@
       cleaned = cleaned.replace(new RegExp(phrase, 'i'), '');
     }
 
-    for (const pattern of TOAST_BUTTON_PATTERNS) {
-      cleaned = cleaned.replace(pattern, '');
-    }
+    cleaned = cleaned.replace(TRAILING_TOAST_BUTTONS, '');
 
     cleaned = cleaned
       .replace(/^[\s:>\-–—]+/, '')
@@ -198,8 +199,8 @@
     return cleaned;
   }
 
-  // Skip wave notifications when the user is already looking at the chat panel.
-  function shouldIgnoreWaveNotification() {
+  // True when the user is already looking at the chat panel.
+  function isLookingAtChat() {
     return (
       document.visibilityState === 'visible' &&
       window.location.pathname.includes('/chat/')
@@ -222,7 +223,7 @@
 
   async function handleWave(text, match, node) {
     if (!(await isEnabled('enableWave'))) return;
-    if (shouldIgnoreWaveNotification()) return;
+    if (isLookingAtChat()) return;
     const userName = cleanUserName(match[1]) || null;
     const id = `${userName || 'unknown'}_${text.substring(0, 100)}`;
     if (dedup.wave.has(id)) return;
@@ -238,8 +239,7 @@
     if (!(await isEnabled('enableChat'))) return;
     const userName = cleanUserName(match[1]) || null;
     const id = `${userName || 'unknown'}_${text.substring(0, 100)}`;
-    if (dedup.chat.has(id)) return;
-    dedup.chat.add(id);
+    if (dedup.chat.isDuplicate(id, node)) return;
     dispatchNotification('chat', {
       message: text,
       userName,
@@ -261,7 +261,21 @@
     });
   }
 
+  // "in 5 minutes" is also something people type. Reminders are short toasts,
+  // so skip long blocks, the open chat, text being typed and chat previews.
+  const CALENDAR_TEXT_MAX = 200;
+  const NON_REMINDER_SELECTOR =
+    '[contenteditable="true"], [role="textbox"], a[href*="/chat"]';
+  function looksLikeCalendarReminder(text, match, node) {
+    if (text.trim().length > CALENDAR_TEXT_MAX) return false;
+    if (isLookingAtChat()) return false;
+    if (node?.closest?.(NON_REMINDER_SELECTOR)) return false;
+    const inner = [...(node?.querySelectorAll?.(NON_REMINDER_SELECTOR) ?? [])];
+    return !inner.some((el) => el.textContent.includes(match[0]));
+  }
+
   async function handleCalendar(text, match, node) {
+    if (!looksLikeCalendarReminder(text, match, node)) return;
     if (!(await isEnabled('enableCalendar'))) return;
     const result = await chrome.storage.local.get('calendarNotificationTiming');
     const target = result.calendarNotificationTiming ?? 5;

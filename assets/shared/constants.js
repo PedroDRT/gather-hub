@@ -53,9 +53,9 @@
         /(.+?)\s+te está llamando/i,
       ],
       calendar: [
-        /em (\d+) minutos?/i,
-        /in (\d+) minutes?/i,
-        /en (\d+) minutos?/i,
+        /\bem (\d+) minutos?/i,
+        /\bin (\d+) minutes?/i,
+        /\ben (\d+) minutos?/i,
       ],
     },
 
@@ -74,6 +74,8 @@
     CONCENTRATION_ALARM: 'gh-concentration-end',
 
     DEDUP_TTL_MS: 5 * 60 * 1000,
+    // Chat uses a short window so the same person can repeat a message.
+    CHAT_DEDUP_WINDOW_MS: 3000,
     CALENDAR_DEDUP_TTL_MS: 10 * 60 * 1000,
     DEDUP_MAX_SIZE: 200,
 

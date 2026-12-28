@@ -59,6 +59,42 @@
     };
   }
 
+  // Innermost element that still holds the whole text of `node`.
+  function innermostElement(node) {
+    let el = node;
+    while (el?.children?.length === 1 && el.children[0].textContent === el.textContent) {
+      el = el.children[0];
+    }
+    return el;
+  }
+
+  // Tells a re-render of a toast apart from a new toast with the same text.
+  // It is a duplicate while the previous toast is still on screen (same
+  // element) or when it shows up again within `windowMs`.
+  function createToastDedup({ windowMs, max }) {
+    const map = new Map();
+
+    return {
+      isDuplicate(key, node) {
+        const el = innermostElement(node);
+        const prev = map.get(key);
+        if (prev) {
+          const sameToast =
+            prev.el?.isConnected && (prev.el === el || prev.el.contains(el) || el?.contains(prev.el));
+          if (sameToast) return true;
+          if (Date.now() - prev.ts < windowMs) {
+            prev.el = el;
+            return true;
+          }
+        }
+        map.delete(key);
+        map.set(key, { el, ts: Date.now() });
+        while (map.size > max) map.delete(map.keys().next().value);
+        return false;
+      },
+    };
+  }
+
   // Returns a sanitized SVGElement from an arbitrary string, or null if invalid.
   // Uses the HTML parser (permissive - keeps gradients, filters, custom attrs)
   // but strips elements/attributes that could execute scripts.
@@ -168,6 +204,7 @@
     logger,
     debounce,
     createDedupSet,
+    createToastDedup,
     safeParseSvg,
     extractMatch,
     cleanUserName,

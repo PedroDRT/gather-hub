@@ -24,7 +24,9 @@ const SESSION_KEYS = {
 let offscreenPromise = null;
 
 chrome.runtime.onInstalled.addListener(async (details) => {
-  await chrome.storage.local.set(DEFAULT_SETTINGS);
+  // Only fill in what is missing, so updates never overwrite user preferences.
+  const saved = await chrome.storage.local.get(Object.keys(DEFAULT_SETTINGS));
+  await chrome.storage.local.set({ ...DEFAULT_SETTINGS, ...saved });
 
   if (details.reason === 'install' || details.reason === 'update') {
     try {
