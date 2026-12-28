@@ -1,301 +1,128 @@
-# 🌐 Gather Hub
-
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
-![Chrome Extension](https://img.shields.io/badge/Chrome-Extension-yellow.svg)
+<img src="assets/images/banner-gather-hub.png" alt="Mascote do Gather Hub, um balão de conversa sorridente cercado por ícones de chat, chamada, calendário e aceno" width="100%">
 
-**Central de notificações inteligente para Gather.town**
+# Gather Hub
 
-[Funcionalidades](#-funcionalidades) • [Instalação](#-instalação) • [Uso](#-como-usar) • [Desenvolvimento](#-desenvolvimento)
+**Saiba quando alguém te chama no Gather, mesmo com a aba em segundo plano.**
+
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)
+![Manifest V3](https://img.shields.io/badge/manifest-V3-blue.svg)
+![Chrome 109+](https://img.shields.io/badge/Chrome-109%2B-yellow.svg)
+
+[Recursos](#recursos) • [Instalação](#instalação) • [Como usar](#como-usar) • [Privacidade](#privacidade) • [Desenvolvimento](#desenvolvimento)
 
 </div>
 
----
+O Gather Hub é uma extensão para Chrome que transforma os avisos do [Gather](https://www.gather.town/) em notificações do sistema, com som. Você escolhe o que quer ouvir, silencia tudo quando precisa de foco e consulta depois o que chegou.
 
-## 📋 Sobre o Projeto
+![Popup do Gather Hub em três telas: notificações, áudio e histórico](docs/popup.png)
 
-**Gather Hub** é uma extensão para Chrome que transforma sua experiência no Gather.town, fornecendo um sistema completo de notificações com áudios personalizados, modo concentração, histórico filtrado e interface moderna. Nunca mais perca uma interação importante!
+## Recursos
 
-## ✨ Funcionalidades
+| Aviso | Quando aparece |
+| --- | --- |
+| **Aceno** | Alguém acena para você |
+| **Chat** | Chega uma mensagem, com o nome e o texto de quem enviou |
+| **Chamada** | Alguém inicia uma chamada |
+| **Calendário** | O Gather mostra o lembrete de um evento, de 0 a 5 minutos antes |
 
-### 🔔 Sistema de Notificações
+- **Sons por tipo de aviso:** cinco opções de áudio, com teste e controle de volume.
+- **Modo concentração:** silencia tudo por 15 min, 30 min, 1 h, 2 h ou até você desligar.
+- **Histórico:** guarda os últimos 30 avisos, com filtro por tipo.
+- **Contador no ícone:** mostra quantos avisos chegaram desde a última vez que você abriu o popup.
+- **Aparência e idioma:** tema claro ou escuro, em português, inglês ou espanhol.
 
-- **Notificações de Acenar (Wave)**
-  - Receba alertas quando alguém acenar para você
-  - Detecção inteligente de nomes de usuários
+> [!NOTE]
+> Os avisos que chegam durante o modo concentração são descartados e não entram no histórico.
 
-- **Notificações de Chat**
-  - Seja avisado quando receber mensagens no chat
-  - Permaneça informado mesmo fora da aba
-  - O **avatar do remetente** aparece no toast do sistema
-  - O texto da mensagem é exibido junto, sem botões de "Visualizar/Ignorar" e sem texto duplicado
+## Instalação
 
-- **Notificações de Chamada**
-  - Alertas quando alguém iniciar uma chamada
-  - Não perca oportunidades de conversa
+A extensão ainda não está na Chrome Web Store. Para instalar manualmente:
 
-- **Notificações de Calendário Google**
-  - Integração com Google Calendar
-  - Configure o tempo de antecedência (0-5 minutos)
-  - Receba lembretes de eventos importantes
-
-- **Sem ruído no histórico do Gather**
-  - Quando você está na visualização `activity-feed/chat` (histórico de mensagens), as mensagens antigas não disparam notificações novas
-
-### 🧘 Modo Concentração
-
-- Silencia **todos** os tipos de notificação enquanto está ativo
-- Timer configurável: **15 min, 30 min, 1 h, 2 h ou indefinido**
-- Contagem regressiva visível no menu de configurações
-- Badge `C` laranja no ícone da extensão indica que o modo está ligado
-
-### 🔢 Badge de não-lidas
-
-- Contador no ícone da extensão mostra **quantas notificações chegaram desde a última vez que você abriu o popup** (vai até `99+`)
-- Reseta automaticamente ao abrir o popup
-- Background vermelho para diferenciar do badge `C` (concentração)
-
-### 🕓 Histórico de notificações
-
-- Aba dedicada no segmented control com as **últimas 30 notificações** recebidas
-- Cada item mostra avatar do remetente, nome, mensagem (quando aplicável), tipo e tempo relativo (`agora`, `5m`, `2h`, `3d`)
-- **Filtros por tipo:** `Todas / Acenar / Chat / Chamada / Calendário`
-- Botão para limpar o histórico inteiro
-
-### 🎵 Sistema de Áudio Personalizado
-
-- **5 Áudios Disponíveis:**
-  - Padrão
-  - Clássico
-  - Suave
-  - Moderno
-  - Energético
-
-- **Configuração Individual:**
-  - Selecione áudio específico para cada tipo de notificação
-  - Teste o áudio antes de salvar
-  - **Slider de volume global** (0–100%) com preview imediato
-  - Reprodução usando Offscreen API para melhor performance
-
-### 🎨 Interface Moderna
-
-- **Popup Centralizado:**
-  - Design moderno e intuitivo
-  - Navegação por abas (Notificações, Áudio, Histórico)
-  - Toggles elegantes para configurações
-  - Tema claro / escuro com toggle no menu
-
-- **Welcome Page:**
-  - Onboarding para novos usuários
-  - Guia rápido de uso
-
-### 🌍 Multi-idioma
-
-- Português (Brasil) – Padrão
-- Inglês (English)
-- Espanhol (Español)
-- Troca de idioma **em tempo real** no popup, sem reiniciar o Chrome
-
-### ⚙️ Recursos Avançados
-
-- **Persistência de Configurações:**
-  - Todas as preferências são salvas localmente (`chrome.storage.local`)
-  - Estado restaurado entre reinicializações do navegador
-
-- **Detecção Inteligente:**
-  - Extração automática de informações do usuário
-  - Identificação de avatar e nome
-  - Suporte a SVG e PNG no avatar com sanitização contra XSS
-  - Suporte para múltiplas versões do Gather.town
-
-- **Service Worker robusto:**
-  - Estado de notificação persistido em `chrome.storage.session` para sobreviver à hibernação do worker
-  - Concentração agendada via `chrome.alarms` (não depende do worker estar vivo)
-
-## 🚀 Instalação
-
-### Método 1: Instalação Manual (Desenvolvimento)
-
-1. **Clone o repositório:**
+1. Baixe o [código em .zip](https://github.com/PedroDRT/gather-hub/archive/refs/heads/master.zip) e extraia, ou clone o repositório:
 
    ```bash
    git clone https://github.com/PedroDRT/gather-hub.git
-   cd gather-hub
    ```
 
-2. **Abra o Chrome e vá para:**
+2. Abra `chrome://extensions` e ative o **Modo do desenvolvedor**.
+3. Clique em **Carregar sem compactação** e selecione a pasta do projeto, a que contém o `manifest.json`.
 
-   ```
-   chrome://extensions/
-   ```
+Requer Chrome 109 ou mais recente.
 
-3. **Ative o Modo do Desenvolvedor** (toggle no canto superior direito)
+## Como usar
 
-4. **Clique em "Carregar sem compactação"**
+1. Abra o Gather em [app.v2.gather.town](https://app.v2.gather.town/) e deixe a aba aberta.
+2. Clique no ícone do Gather Hub para escolher os avisos e os sons.
+3. Para ativar o modo concentração, abra o menu de engrenagem. O ícone mostra um **C** laranja enquanto ele estiver ligado.
 
-5. **Selecione a pasta do projeto** (`gather-hub`)
+Clicar em uma notificação leva você de volta à aba do Gather.
 
-6. **Pronto!** A extensão será instalada e aparecerá na barra de ferramentas
+### Não recebeu um aviso?
 
-### Método 2: Chrome Web Store (Em breve)
+- Confira se o modo concentração está desligado e se o tipo de aviso está ativado.
+- Veja se o sistema operacional permite notificações do Chrome.
+- Recarregue a aba do Gather depois de instalar ou atualizar a extensão.
+- Nas telas de atividades do Gather, os avisos ficam pausados para que mensagens antigas não notifiquem de novo.
 
-A extensão será disponibilizada na Chrome Web Store em breve.
+A extensão reconhece os avisos pelo texto que o Gather mostra na tela. Se o Gather mudar esses textos, a detecção pode falhar: [abra uma issue](https://github.com/PedroDRT/gather-hub/issues) com o texto exato do aviso.
 
-## 📖 Como Usar
+## Privacidade
 
-### Configuração Inicial
+Configurações e histórico, incluindo o texto das mensagens, ficam salvos no seu navegador. O Gather Hub não tem servidor próprio nem coleta dados de uso.
 
-1. **Acesse o Gather.town** (app.v2.gather.town)
+| Permissão | Para que serve |
+| --- | --- |
+| `notifications` | Mostrar as notificações do sistema |
+| `storage` | Salvar configurações e histórico |
+| `offscreen` | Tocar os sons |
+| `alarms` | Encerrar o modo concentração no horário |
+| `tabs` e `activeTab` | Encontrar e abrir a aba do Gather |
+| Acesso a `app.v2.gather.town` | Detectar os avisos na página |
 
-2. **Clique no ícone da extensão** na barra de ferramentas
+## Desenvolvimento
 
-3. **Configure as Notificações:**
-   - Ative/desative cada tipo de notificação
-   - Configure o tempo de antecedência para eventos do calendário
-
-4. **Personalize os Áudios:**
-   - Navegue até a aba "Áudio"
-   - Ajuste o volume global no slider
-   - Selecione o áudio para cada tipo de notificação
-   - Teste usando o botão de play ▶️
-
-5. **Acompanhe o histórico:**
-   - Navegue até a aba "Histórico"
-   - Use os filtros para ver apenas um tipo (chats, chamadas, etc.)
-   - Limpe a lista quando quiser começar do zero
-
-6. **Ative o Modo Concentração quando precisar de foco:**
-   - Abra o menu ⚙️ (ícone de engrenagem)
-   - Ative o toggle de "Concentração"
-   - Escolha a duração (ou deixe indefinido)
-
-### Uso Diário
-
-- As notificações aparecem automaticamente conforme configurado
-- O contador no ícone mostra quantas chegaram desde a última visualização
-- Clique na notificação do sistema para focar a aba do Gather
-- Todas as configurações são salvas automaticamente
-
-## 🛠️ Desenvolvimento
-
-### Estrutura do Projeto
-
-```
-gather-hub/
-├── assets/
-│   ├── audio/          # Arquivos de áudio para notificações
-│   ├── icons/          # Ícones da extensão
-│   ├── images/         # Imagens e avatares
-│   └── shared/         # Constantes e utilitários compartilhados
-│       ├── constants.js
-│       ├── utils.js
-│       └── global.css
-├── popup/              # Interface do popup
-│   ├── popup.html
-│   ├── popup.css
-│   └── popup.js
-├── welcome/            # Página de boas-vindas
-│   ├── welcome.html
-│   ├── welcome.css
-│   └── welcome.js
-├── _locales/           # Traduções
-│   ├── pt_BR/
-│   ├── en/
-│   └── es/
-├── scripts/            # Scripts auxiliares (zip, bump-version)
-├── background.js       # Service Worker (notificações, badge, alarms)
-├── content.js          # Content Script (detecção no DOM)
-├── offscreen.html      # Documento offscreen para áudio
-├── offscreen.js
-├── eslint.config.js    # Configuração do ESLint
-├── .prettierrc.json    # Configuração do Prettier
-└── manifest.json       # Manifesto da extensão
-```
-
-### Tecnologias Utilizadas
-
-- **Chrome Extension Manifest V3**
-- **JavaScript (ES6+)**
-- **HTML5 & CSS3**
-- **Offscreen API** (reprodução de áudio)
-- **Chrome Storage API** (persistência local + sessão)
-- **Chrome Notifications API**
-- **Chrome Alarms API** (timer do modo concentração)
-- **ESLint + Prettier** (DX)
-
-### Requisitos
-
-- Chrome 88+ ou Edge 88+
-- Acesso ao Gather.town (app.v2.gather.town)
-- Node.js 18+ (apenas para scripts de desenvolvimento)
-
-### Scripts Disponíveis
+Feito com JavaScript puro e Manifest V3, sem etapa de build. O Node.js 18+ é necessário só para o lint e a formatação:
 
 ```bash
-npm run lint           # Roda o ESLint em todos os .js
-npm run lint:fix       # Corrige problemas auto-fixáveis
-npm run format         # Formata todos os arquivos com Prettier
-npm run format:check   # Verifica formatação sem alterar
-npm run zip            # Empacota a extensão em um .zip
-npm run bump-version   # Versão automática baseada em commits
+npm install
+npm run lint          # verifica o código
+npm run lint:fix      # corrige o que for possível
+npm run format        # formata com Prettier
+npm run format:check  # verifica a formatação
 ```
 
-O projeto utiliza versionamento semântico automático baseado em tipos de commit:
+Depois de alterar o código, recarregue a extensão em `chrome://extensions` e a aba do Gather.
 
-- `feat:` → Incrementa MINOR (1.0.0 → 1.1.0)
-- `fix:` → Incrementa PATCH (1.0.0 → 1.0.1)
-- `chore:` → Incrementa PATCH (1.0.0 → 1.0.1)
-- `BREAKING CHANGE:` → Incrementa MAJOR (1.0.0 → 2.0.0)
+### Como funciona
 
-## 🤝 Contribuindo
+```text
+Página do Gather → content.js → background.js → notificação, histórico e contador
+                                      └→ offscreen.js → som
+```
 
-Contribuições são bem-vindas! Sinta-se à vontade para:
+| Caminho | Função |
+| --- | --- |
+| `content.js` | Observa a página e detecta os avisos |
+| `background.js` | Cria notificações e controla contador e modo concentração |
+| `offscreen.js` | Toca os sons |
+| `popup/` | Configurações e histórico |
+| `welcome/` | Página de boas-vindas |
+| `assets/shared/` | Constantes, padrões de texto e utilitários |
+| `_locales/` | Traduções |
 
-1. Fazer um Fork do projeto
-2. Criar uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
-3. Commit suas mudanças (`git commit -m 'feat: Add some AmazingFeature'`)
-4. Push para a branch (`git push origin feature/AmazingFeature`)
-5. Abrir um Pull Request
+## Contribuindo
 
-### Padrão de Commits
+Sugestões e correções são bem-vindas. Para mudanças maiores, abra antes uma [issue](https://github.com/PedroDRT/gather-hub/issues) para combinarmos a ideia.
 
-Utilizamos [Conventional Commits](https://www.conventionalcommits.org/):
+1. Faça um fork e crie uma branch a partir da `master`.
+2. Rode `npm run lint` e teste a extensão no Gather.
+3. Use [Conventional Commits](https://www.conventionalcommits.org/pt-br/), como `feat:` ou `fix:`.
+4. Abra um pull request explicando o que mudou e como testar.
 
-- `feat:` Nova funcionalidade
-- `fix:` Correção de bug
-- `docs:` Documentação
-- `style:` Formatação, ponto e vírgula faltando, etc
-- `refactor:` Refatoração de código
-- `test:` Adição de testes
-- `chore:` Manutenção
+## Licença
 
-## 📝 Licença
+Distribuído sob a [licença MIT](LICENSE). Criado por [Pedro Dutra](https://github.com/PedroDRT).
 
-Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
-
-## 👤 Autor
-
-**PedroDRT**
-
-- GitHub: [@PedroDRT](https://github.com/PedroDRT)
-
-## 🙏 Agradecimentos
-
-- [Gather.town](https://www.gather.town/) pela plataforma incrível
-- Comunidade open source por inspirações e recursos
-
-## 📮 Contato
-
-Encontrou um bug? Tem uma sugestão? Abra uma [Issue](https://github.com/PedroDRT/gather-hub/issues)!
-
----
-
-<div align="center">
-
-⭐️ Se este projeto foi útil para você, considere dar uma estrela!
-
-Made with ❤️ for the Gather.town community
-
-</div>
+O Gather Hub é um projeto independente, sem vínculo com o Gather.
